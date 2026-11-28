@@ -161,6 +161,18 @@ you use, remove entries in your app's `AndroidManifest.xml`:
 </queries>
 ```
 
+### HarmonyOS
+
+The HarmonyOS plugin detects native Baidu Maps and Petal Maps and opens coordinate markers. It accepts WGS-84 coordinates. The host can choose its own web fallback when no supported map is installed. Petal Maps uses App Linking to open the native app.
+
+Add the two discovery schemes to the entry module's `querySchemes` in `module.json5`.
+
+```json5
+"querySchemes": ["baidumap", "maps"]
+```
+
+Use the HarmonyOS Flutter SDK and HarmonyOS API 21 or later. [Baidu URI API](https://lbs.baidu.com/docs/webapi?title=mapadjustment/uri/harmony) · [Petal Maps links](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-v5/map-petalmaps-V5/)
+
 ### Web / Desktop: No setup needed
 
 ## API

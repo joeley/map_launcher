@@ -159,7 +159,7 @@ class DirectionsRequest {
   /// [platform] is specified.
   String? getSchemeUrl({required MapApp map, MapPlatform? platform}) {
     final resolved = platform ?? MapLauncherPlatform.instance.platform;
-    if (resolved == null) return null;
+    if (resolved == null || resolved == .ohos) return null;
 
     final coordsOrigin = from is LocationCoords ? from as LocationCoords : null;
 
@@ -188,6 +188,7 @@ class DirectionsRequest {
   /// - Waypoint support (if waypoints are specified)
   /// - Installation status and universal link availability
   Future<List<SupportedMap>> getSupportedMaps(List<MapApp> maps) async {
+    if (MapLauncherPlatform.instance.platform == .ohos) return const [];
     final installedIds = await MapLauncherPlatform.instance.getInstalledMaps(
       maps,
     );

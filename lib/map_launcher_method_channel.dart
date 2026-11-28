@@ -5,7 +5,7 @@ import 'package:map_launcher/src/models/map_platform.dart';
 
 import 'map_launcher_platform_interface.dart';
 
-/// Method channel implementation for Android and iOS.
+/// Method channel implementation for Android, iOS, and HarmonyOS.
 ///
 /// Handles URL launching via native intents and app detection
 /// via package manager / canOpenURL.
@@ -24,13 +24,15 @@ class MethodChannelMapLauncher extends MapLauncherPlatform {
 
   @override
   Future<Set<String>> getInstalledMaps(List<MapApp> maps) async {
-    // Build probe payload: id → scheme (iOS) or id → package (Android).
+    final currentPlatform = platform;
     final probes = <String, String>{
       for (final m in maps)
-        if (platform == MapPlatform.ios && m.iosScheme != null)
-          m.id: m.iosScheme!
-        else if (platform == MapPlatform.android && m.playStoreId != null)
-          m.id: m.playStoreId!,
+        m.id: ?switch (currentPlatform) {
+          .ios => m.iosScheme,
+          .android => m.playStoreId,
+          .ohos => m.ohosProbeUrl,
+          null => null,
+        },
     };
 
     final result = await methodChannel.invokeMethod('getInstalledMaps', probes);
@@ -47,9 +49,9 @@ class MethodChannelMapLauncher extends MapLauncherPlatform {
     }
 
     // Add maps that need no probe (e.g. Apple Maps on iOS).
-    if (platform != null) {
+    if (currentPlatform != null) {
       for (final m in maps) {
-        if (m.isAlwaysAvailable(platform!)) installed.add(m.id);
+        if (m.isAlwaysAvailable(currentPlatform)) installed.add(m.id);
       }
     }
 
@@ -93,6 +95,8 @@ class MethodChannelMapLauncher extends MapLauncherPlatform {
   MapPlatform? get platform => switch (defaultTargetPlatform) {
     TargetPlatform.iOS => .ios,
     TargetPlatform.android => .android,
+    // The official Flutter SDK does not declare TargetPlatform.ohos.
+    final target when target.name == 'ohos' => .ohos,
     _ => null,
   };
 }

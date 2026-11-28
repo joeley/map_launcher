@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:map_launcher/src/maps/map_app.dart';
 import 'package:map_launcher/src/maps/icons/airnav_pro_icon.dart';
 import 'package:map_launcher/src/models/location.dart';
@@ -59,7 +60,7 @@ class AirNavPro extends MapApp {
     required MapPlatform platform,
   }) => _schemeUrl(destination, platform: platform);
 
-  static String _schemeUrl(
+  static String? _schemeUrl(
     LocationCoords coords, {
     required MapPlatform platform,
   }) {
@@ -73,6 +74,7 @@ class AirNavPro extends MapApp {
         url: 'https://airnavigation.aero/direct-to',
         queryParams: {'coordinates': 'wgs84-decimal', 'location': location},
       ),
+      .ohos => null,
     };
   }
 }

@@ -10,4 +10,7 @@ enum MapPlatform {
 
   /// Android. Uses Android-specific URL schemes.
   android,
+
+  /// HarmonyOS. Uses native links for the supported location markers.
+  ohos,
 }

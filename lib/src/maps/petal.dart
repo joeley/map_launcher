@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:map_launcher/src/maps/map_app.dart';
 import 'package:map_launcher/src/maps/icons/petal_icon.dart';
 import 'package:map_launcher/src/models/location.dart';
@@ -6,7 +7,7 @@ import 'package:map_launcher/src/models/map_platform.dart';
 import 'package:map_launcher/src/models/travel_mode.dart';
 import 'package:map_launcher/src/utils/url_builder.dart';
 
-/// Petal Maps. Android only, directions with origin and travel mode.
+/// Petal Maps. Android directions and HarmonyOS location markers.
 class PetalMaps extends MapApp {
   /// Creates a [PetalMaps].
   const PetalMaps();
@@ -19,6 +20,20 @@ class PetalMaps extends MapApp {
 
   @override
   String? get playStoreId => 'com.huawei.maps.app';
+
+  @override
+  String get ohosProbeUrl => 'maps://navigation';
+
+  @override
+  String ohosMarkerUrl(LocationCoords coords, {int? zoom}) => buildUrl(
+    url: 'https://www.petalmaps.com/place/',
+    queryParams: {
+      'marker': coords.latlng,
+      'coordinateType': '0',
+      'utm_source': 'map_launcher',
+      if (zoom != null) 'z': zoom.toString(),
+    },
+  );
 
   @override
   Uint8List get iconBytes => petalIcon;

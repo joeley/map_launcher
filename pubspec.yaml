@@ -29,6 +29,9 @@ flutter:
         pluginClass: MapLauncherPlugin
       ios:
         pluginClass: MapLauncherPlugin
+      ohos:
+        package: dev.fluttered.map_launcher
+        pluginClass: MapLauncherOhosPlugin
       macos:
         dartPluginClass: MapLauncherDesktop
         fileName: map_launcher_desktop.dart

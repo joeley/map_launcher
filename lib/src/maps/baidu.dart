@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:map_launcher/src/maps/map_app.dart';
 import 'package:map_launcher/src/maps/icons/baidu_icon.dart';
 import 'package:map_launcher/src/models/location.dart';
@@ -25,6 +26,26 @@ class BaiduMaps extends MapApp {
 
   @override
   String? get iosScheme => 'baidumap://';
+
+  @override
+  String get ohosProbeUrl => 'baidumap://map';
+
+  @override
+  String ohosMarkerUrl(LocationCoords coords, {int? zoom}) {
+    final title = coords.title?.trim();
+    final label = title == null || title.isEmpty ? coords.latlng : title;
+    return buildUrl(
+      url: 'baidumap://map/marker',
+      queryParams: {
+        'location': coords.latlng,
+        'title': label,
+        'content': label,
+        'src': 'com.map_launcher',
+        'coord_type': 'wgs84',
+        if (zoom != null) 'zoom': zoom.toString(),
+      },
+    );
+  }
 
   @override
   Uint8List get iconBytes => baiduIcon;

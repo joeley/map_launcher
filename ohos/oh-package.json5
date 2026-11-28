@@ -1,0 +1,8 @@
+{
+  "name": "map_launcher",
+  "version": "6.0.0",
+  "description": "Native HarmonyOS map detection and place markers",
+  "main": "index.ets",
+  "license": "MIT",
+  "dependencies": {}
+}

@@ -1,6 +1,7 @@
 import 'package:map_launcher/map_launcher_platform_interface.dart';
 import 'package:map_launcher/src/maps/map_app.dart';
 import 'package:map_launcher/src/models/location.dart';
+import 'package:map_launcher/src/models/map_platform.dart';
 import 'package:map_launcher/src/models/supported_map.dart';
 import 'package:map_launcher/src/models/travel_mode.dart';
 import 'package:map_launcher/src/requests/directions_request.dart';
@@ -88,19 +89,20 @@ abstract final class MapLauncher {
   /// Returns all maps from [maps] available on this platform.
   ///
   /// Returns maps that are either natively installed or have
-  /// universal link support (can open in browser).
+  /// universal link support (can open in browser). On HarmonyOS, it returns
+  /// only natively installed maps.
   ///
   /// For request-specific filtering, use [MarkerRequest.getSupportedMaps] or
   /// [DirectionsRequest.getSupportedMaps] instead.
   static Future<List<SupportedMap>> getAvailableMaps(List<MapApp> maps) async {
-    final installedIds = await MapLauncherPlatform.instance.getInstalledMaps(
-      maps,
-    );
+    final launcher = MapLauncherPlatform.instance;
+    final hasBrowserFallback = launcher.platform != MapPlatform.ohos;
+    final installedIds = await launcher.getInstalledMaps(maps);
     final results = <SupportedMap>[];
 
     for (final map in maps) {
       final isInstalled = installedIds.contains(map.id);
-      if (isInstalled || map.hasUniversalLink) {
+      if (isInstalled || (hasBrowserFallback && map.hasUniversalLink)) {
         results.add(SupportedMap(map: map, isInstalled: isInstalled));
       }
     }

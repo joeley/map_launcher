@@ -133,6 +133,9 @@ class MarkerRequest {
   String? getSchemeUrl({required MapApp map, MapPlatform? platform}) {
     final resolved = platform ?? MapLauncherPlatform.instance.platform;
     if (resolved == null) return null;
+    if (resolved == .ohos) {
+      return map.bestMarkerUrl(location, zoom: zoom, platform: resolved);
+    }
 
     return switch (location) {
       LocationCoords coords => map.markerSchemeUrl(
@@ -154,9 +157,9 @@ class MarkerRequest {
   /// - Installation status (native app detected)
   /// - Universal link availability (works via browser)
   Future<List<SupportedMap>> getSupportedMaps(List<MapApp> maps) async {
-    final installedIds = await MapLauncherPlatform.instance.getInstalledMaps(
-      maps,
-    );
+    final launcher = MapLauncherPlatform.instance;
+    final platform = launcher.platform;
+    final installedIds = await launcher.getInstalledMaps(maps);
     final results = <SupportedMap>[];
 
     for (final map in maps) {
@@ -168,6 +171,12 @@ class MarkerRequest {
       if (!isSupported) continue;
 
       final isInstalled = installedIds.contains(map.id);
+      if (platform == .ohos &&
+          (!isInstalled ||
+              map.bestMarkerUrl(location, zoom: zoom, platform: platform) ==
+                  null)) {
+        continue;
+      }
 
       // Include if installed natively OR has universal link (browser fallback)
       if (isInstalled || map.hasUniversalLink) {

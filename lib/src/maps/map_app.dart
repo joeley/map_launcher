@@ -284,6 +284,12 @@ abstract class MapApp {
     required MapPlatform platform,
   }) => null;
 
+  /// Link used to detect a native HarmonyOS app with marker support.
+  String? get ohosProbeUrl => null;
+
+  /// Native HarmonyOS link to display a marker at WGS-84 [coords].
+  String? ohosMarkerUrl(LocationCoords coords, {int? zoom}) => null;
+
   /// Builds a URL scheme link for showing a marker via text search (mobile-only).
   ///
   /// Returns `null` if not supported.
@@ -344,6 +350,11 @@ abstract class MapApp {
   /// When [platform] is non-null (mobile): prefers scheme (native app),
   /// falls back to universal. When `null` (web/desktop): uses universal only.
   String? bestMarkerUrl(Location location, {int? zoom, MapPlatform? platform}) {
+    if (platform == .ohos) {
+      return location is LocationCoords
+          ? ohosMarkerUrl(location, zoom: zoom)
+          : null;
+    }
     return switch (location) {
       LocationCoords coords => () {
         if (platform != null) {
@@ -380,6 +391,7 @@ abstract class MapApp {
     TravelMode? travelMode,
     MapPlatform? platform,
   }) {
+    if (platform == .ohos) return null;
     return switch (destination) {
       LocationCoords coords => () {
         if (platform != null) {
