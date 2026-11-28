@@ -1,4 +1,4 @@
-import { bundleManager, common } from '@kit.AbilityKit';
+import { bundleManager, common, wantConstant } from '@kit.AbilityKit';
 import {
   AbilityAware,
   AbilityPluginBinding,
@@ -85,10 +85,21 @@ export default class MapLauncherOhosPlugin implements FlutterPlugin, AbilityAwar
       return;
     }
     try {
-      await context.openLink(url, {
-        appLinkingOnly: url.startsWith('https://'),
-        hideFailureTipDialog: true
-      });
+      if (url.startsWith('baidumap://')) {
+        // The scheme can match other apps. Limit the location handoff to Baidu Maps.
+        await context.startAbility({
+          bundleName: 'com.baidu.hmmap',
+          action: 'ohos.want.action.viewData',
+          entities: ['entity.system.browsable'],
+          flags: wantConstant.Flags.FLAG_START_WITHOUT_TIPS,
+          uri: url
+        });
+      } else {
+        await context.openLink(url, {
+          appLinkingOnly: url.startsWith('https://'),
+          hideFailureTipDialog: true
+        });
+      }
     } catch (_) {
       result.error('LAUNCH_FAILED', 'Could not open the selected map.', null);
       return;

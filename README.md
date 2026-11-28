@@ -163,7 +163,7 @@ you use, remove entries in your app's `AndroidManifest.xml`:
 
 ### HarmonyOS
 
-The HarmonyOS plugin detects native Baidu Maps and Petal Maps and opens coordinate markers. It accepts WGS-84 coordinates. The host can choose its own web fallback when no supported map is installed. Petal Maps uses App Linking to open the native app.
+On HarmonyOS, the plugin probes the link schemes for Baidu Maps and Petal Maps and opens markers with WGS-84 coordinates. The system reports whether a scheme has a handler. Baidu marker links target the official app bundle. Petal marker links use native-only App Linking. The host can provide a web fallback when neither scheme is available.
 
 Add the two discovery schemes to the entry module's `querySchemes` in `module.json5`.
 
