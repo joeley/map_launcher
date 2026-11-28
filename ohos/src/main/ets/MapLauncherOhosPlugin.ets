@@ -90,7 +90,6 @@ export default class MapLauncherOhosPlugin implements FlutterPlugin, AbilityAwar
         await context.startAbility({
           bundleName: 'com.baidu.hmmap',
           action: 'ohos.want.action.viewData',
-          entities: ['entity.system.browsable'],
           flags: wantConstant.Flags.FLAG_START_WITHOUT_TIPS,
           uri: url
         });
